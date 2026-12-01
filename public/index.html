@@ -60,11 +60,43 @@ dialog h2{margin:0;font-size:2rem}
 #mtitle{padding:.35rem;background:var(--papier);border:2px solid var(--inkt);min-width:16rem}
 .hint{max-width:62ch}
 [hidden]{display:none!important}
+
+/* Zoals de nieuwsbrieven: atlasstuk, stroken, tape en groen papier */
+header{padding-top:1.4rem;padding-bottom:2.4rem;margin-bottom:1.4rem;position:relative;
+background:#d6e6e8 repeating-radial-gradient(circle at 15% 25%,#0000 0 22px,#8fb9c433 22px 24px),repeating-radial-gradient(circle at 85% 80%,#e8d8a655 0 30px,#a9c9a455 30px 60px);
+-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+h1{margin:0 0 .7rem;font-size:clamp(2rem,6vw,3.2rem);line-height:1.1}
+h1 span{display:inline-block;background:var(--papier);padding:.1rem .8rem .25rem;transform:rotate(-1deg);box-shadow:0 2px 0 #0003}
+header p{display:inline-block;background:var(--papier);padding:.3rem .7rem;margin:.2rem 0 1rem;box-shadow:0 2px 0 #0003}
+.stamp{position:absolute;right:clamp(1rem,5vw,4rem);top:1rem;width:64px;height:64px;display:grid;place-items:center;
+font:600 3rem Caveat,cursive;background:#e8d8a6 repeating-radial-gradient(circle,#0000 0 8px,#c9a35a55 8px 10px);
+transform:rotate(8deg);clip-path:polygon(4% 8%,40% 0,96% 6%,100% 52%,92% 100%,50% 94%,0 100%,6% 50%)}
+nav button,.btn{background:#e0c493d9;border:0;box-shadow:0 1px 0 #0003}
+nav button[aria-pressed=true],.btn.main{background:var(--bos);color:var(--papier)}
+#bewaar>.bar:first-child{background:var(--bos);color:var(--papier);padding:.8rem 1rem}
+#bewaar>.bar:first-child .btn.main{background:#e0c493;color:var(--inkt)}
+.card{padding:.7rem .7rem 1rem}
+.card img{margin-bottom:.4rem}
+.tape{background:#d9b98acc;width:80px;height:22px;margin-left:-40px;clip-path:polygon(0 0,100% 8%,97% 100%,3% 92%)}
+#board{background:#e9efe2 repeating-radial-gradient(circle at 30% 40%,#0000 0 34px,#5b8f7a2e 34px 36px),repeating-radial-gradient(circle at 75% 70%,#0000 0 50px,#c9a35a2e 50px 52px)}
+.pic{z-index:1}
+.word{z-index:10}
+@media(max-width:600px){
+ #grid{columns:2;column-gap:.8rem}
+ .card{padding:.4rem .4rem .6rem;margin-bottom:1rem}
+ .card h3{font-size:1.25rem}
+ .card .note,.card .tags,.card .who{display:none}
+ .card.open .note,.card.open .tags,.card.open .who{display:block}
+ .card:not(:has(img)) .note{display:block}
+ .stamp{width:44px;height:44px;font-size:2rem}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>De Verwonder-Bewaarplaats</h1>
+  <span class="stamp" aria-hidden="true">?</span>
+  <h1><span>De Verwonder-Bewaarplaats</span></h1>
   <p>Hier bewaren we wat we onderweg zagen. Leg je verwonderingen bij die van anderen en maak er daarna een landkaart van.</p>
   <nav>
     <button data-v="bewaar" aria-pressed="true">Bewaarplaats</button>
@@ -140,9 +172,9 @@ async function load(){
 function card(w){
   return `<article class="card"><span class="tape"></span>
   ${w.image?`<img loading="lazy" src="/api/img/${w.image}" alt="${esc(w.title)}">`:""}
-  <h3>${esc(w.title)}</h3>${w.note?`<p>${esc(w.note)}</p>`:""}
-  <p class="meta">${w.tags.map(t=>"#"+esc(t)).join(" ")}</p>
-  <p class="meta">${esc(w.author||"anoniem")} ${w.mine?`<button class="del" data-id="${w.id}">verwijder</button>`:""}</p></article>`;
+  <h3>${esc(w.title)}</h3>${w.note?`<p class="note">${esc(w.note)}</p>`:""}
+  <p class="meta tags">${w.tags.map(t=>"#"+esc(t)).join(" ")}</p>
+  <p class="meta who">${esc(w.author||"anoniem")} ${w.mine?`<button class="del" data-id="${w.id}">verwijder</button>`:""}</p></article>`;
 }
 function renderGrid(){
   const tags=[...new Set(wonders.flatMap(w=>w.tags))].sort();
@@ -154,6 +186,7 @@ $("#tags").onclick=e=>{const t=e.target.dataset.t;if(t){tag=tag===t?null:t;rende
 $("#mine").onchange=renderGrid;
 $("#grid").onclick=async e=>{
   const id=e.target.dataset.id;
+  const c=e.target.closest(".card");if(c&&!id)c.classList.toggle("open");
   if(id&&confirm("Deze verwondering verwijderen?")){
     try{await api("wonders/"+id,{method:"DELETE"});await load()}catch(err){alert(err.message)}
   }
