@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Verwonder-Bewaarplaats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--karton:#b98f5f;--bos:#1f3d2b;--papier:#fbf9f3;--inkt:#2b2620;--tape:#d8c48f;--kaart:#e4ece0;--rood:#a8402a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Special Elite",Georgia,serif;color:var(--inkt);min-height:100vh;
+background:var(--karton) repeating-linear-gradient(90deg,#0000 0 3px,#0000000a 3px 4px)}
+h1,h2,h3,.hand{font-family:Caveat,cursive;font-weight:600}
+header,main{padding:0 clamp(1rem,4vw,3rem)}
+header{padding-top:1.2rem}
+h1{margin:0;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1}
+header p{max-width:60ch;margin:.5rem 0 1rem}
+nav{display:flex;gap:.5rem;margin-bottom:1.2rem}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+nav button,.btn{background:var(--papier);border:2px solid var(--inkt);padding:.4rem .9rem;border-radius:2px}
+nav button[aria-pressed=true],.btn.main{background:var(--bos);color:var(--papier);border-color:var(--bos)}
+:focus-visible{outline:3px solid var(--rood);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+.chip{background:#fbf9f380;border:1px solid var(--inkt);border-radius:99px;padding:.1rem .7rem;font-size:.9rem}
+.chip.on{background:var(--inkt);color:var(--papier)}
+#grid{columns:260px;column-gap:1.2rem}
+.card{break-inside:avoid;position:relative;background:var(--papier);padding:1rem;margin:0 0 1.4rem;box-shadow:0 2px 0 #0003}
+.card:nth-child(odd){transform:rotate(-.6deg)}.card:nth-child(even){transform:rotate(.5deg)}
+.card img{width:100%;display:block;margin-bottom:.5rem}
+.card h3{margin:0;font-size:1.7rem;line-height:1.1}
+.card p{margin:.3rem 0}
+.meta{font-size:.82rem;opacity:.75}
+.tape{position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:var(--tape);opacity:.85;transform:rotate(-3deg)}
+.del{background:none;border:0;text-decoration:underline;font-size:.82rem;color:var(--rood)}
+.empty{background:var(--papier);padding:1rem;max-width:40ch}
+dialog{background:var(--bos);color:var(--papier);border:0;padding:1.4rem;max-width:min(92vw,28rem);width:100%}
+dialog::backdrop{background:#0008}
+dialog label{display:block;margin:.6rem 0 .1rem}
+dialog input,dialog textarea{width:100%;padding:.4rem;background:var(--papier);border:0;color:var(--inkt)}
+dialog h2{margin:0;font-size:2rem}
+.row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:1rem;align-items:start}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+#tray{background:var(--bos);padding:.6rem;max-height:70vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:.4rem}
+#tray button{background:var(--papier);border:0;padding:3px;font-size:.62rem;line-height:1.1;height:78px;overflow:hidden}
+#tray img{width:100%;height:48px;object-fit:cover;display:block}
+#wrap{overflow:auto;border:3px solid var(--inkt);max-height:75vh}
+#board{position:relative;width:1200px;height:800px;background:var(--kaart) repeating-radial-gradient(circle at 30% 40%,#0000 0 38px,#2f6b4a22 38px 40px)}
+.it{position:absolute;touch-action:none;user-select:none;cursor:grab}
+.it.ro{cursor:default}
+.pic{background:var(--papier);padding:5px;width:116px;box-shadow:0 2px 0 #0003;font-size:.7rem;line-height:1.15}
+.pic img{width:106px;height:80px;object-fit:cover;display:block;margin-bottom:3px}
+.word{font-size:1.9rem;line-height:1;padding:.1rem .4rem;background:#fbf9f3cc}
+.x{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:var(--rood);color:#fff;text-align:center;line-height:20px;font:700 14px/20px sans-serif;cursor:pointer}
+#maps{margin:1.5rem 0 3rem}
+#maps h2{font-size:2rem;margin:0 0 .4rem}
+#mtitle{padding:.35rem;background:var(--papier);border:2px solid var(--inkt);min-width:16rem}
+.hint{max-width:62ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>De Verwonder-Bewaarplaats</h1>
+  <p>Hier bewaren we wat we onderweg zagen. Leg je verwonderingen bij die van anderen en maak er daarna een landkaart van.</p>
+  <nav>
+    <button data-v="bewaar" aria-pressed="true">Bewaarplaats</button>
+    <button data-v="kaart" aria-pressed="false">Landkaart maken</button>
+  </nav>
+</header>
+<main>
+<section id="bewaar">
+  <div class="bar">
+    <button class="btn main" id="add">Verwondering toevoegen</button>
+    <label><input type="checkbox" id="mine"> alleen mijn verwonderingen</label>
+  </div>
+  <div class="bar" id="tags" aria-label="Filter op onderwerp"></div>
+  <div id="grid"></div>
+</section>
+
+<section id="kaart" hidden>
+  <p class="hint">Klik een verwondering links om hem op de kaart te leggen en sleep hem naar de plek waar hij hoort. Zet bij elkaar wat bij elkaar hoort en schrijf er woorden bij.</p>
+  <div class="bar">
+    <input id="mtitle" placeholder="Titel van jouw landkaart" maxlength="80" aria-label="Titel van de landkaart">
+    <button class="btn" id="word">Woord toevoegen</button>
+    <button class="btn main" id="save">Landkaart opslaan</button>
+    <button class="btn" id="copy" hidden>Maak er een eigen versie van</button>
+    <button class="btn" id="new">Nieuwe lege kaart</button>
+    <button class="btn" id="delmap" hidden>Verwijder deze kaart</button>
+  </div>
+  <div class="layout">
+    <div id="tray" aria-label="Verwonderingen om op de kaart te leggen"></div>
+    <div id="wrap"><div id="board"></div></div>
+  </div>
+  <div id="maps"><h2>Landkaarten van iedereen</h2><div class="bar" id="maplist"></div></div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <form id="f">
+    <h2>Wat verwonderde je?</h2>
+    <label for="foto">Foto (mag leeg blijven)</label>
+    <input id="foto" name="foto" type="file" accept="image/*,.heic,.heif">
+    <label for="titel">Titel</label>
+    <input id="titel" name="titel" required maxlength="80">
+    <label for="notitie">Wat viel je op?</label>
+    <textarea id="notitie" name="notitie" rows="3" maxlength="400"></textarea>
+    <label for="tags2">Onderwerpen, gescheiden door komma's</label>
+    <input id="tags2" name="tags" placeholder="vorm, groen, sporen">
+    <label for="naam">Je naam</label>
+    <input id="naam" name="naam" maxlength="40">
+    <div class="row">
+      <button type="button" class="btn" id="cancel">Annuleer</button>
+      <button type="submit" class="btn main">Bewaar verwondering</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tok=localStorage.getItem("vb-token")||(()=>{const t=crypto.randomUUID();localStorage.setItem("vb-token",t);return t})();
+const api=async(p,o={})=>{
+  const r=await fetch("/api/"+p,{...o,headers:{"content-type":"application/json","x-token":tok}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Er ging iets mis");
+  return d;
+};
+let wonders=[],maps=[],tag=null,map={id:null,title:"",items:[],mine:true};
+
+async function load(){
+  [wonders,maps]=await Promise.all([api("wonders"),api("maps")]);
+  renderGrid();renderMapUI();
+}
+
+/* Bewaarplaats */
+function card(w){
+  return `<article class="card"><span class="tape"></span>
+  ${w.image?`<img loading="lazy" src="/api/img/${w.image}" alt="${esc(w.title)}">`:""}
+  <h3>${esc(w.title)}</h3>${w.note?`<p>${esc(w.note)}</p>`:""}
+  <p class="meta">${w.tags.map(t=>"#"+esc(t)).join(" ")}</p>
+  <p class="meta">${esc(w.author||"anoniem")} ${w.mine?`<button class="del" data-id="${w.id}">verwijder</button>`:""}</p></article>`;
+}
+function renderGrid(){
+  const tags=[...new Set(wonders.flatMap(w=>w.tags))].sort();
+  $("#tags").innerHTML=tags.map(t=>`<button class="chip${t===tag?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  const list=wonders.filter(w=>(!tag||w.tags.includes(tag))&&(!$("#mine").checked||w.mine));
+  $("#grid").innerHTML=list.length?list.map(card).join(""):`<p class="empty">Hier ligt nog niets. Voeg de eerste verwondering toe.</p>`;
+}
+$("#tags").onclick=e=>{const t=e.target.dataset.t;if(t){tag=tag===t?null:t;renderGrid()}};
+$("#mine").onchange=renderGrid;
+$("#grid").onclick=async e=>{
+  const id=e.target.dataset.id;
+  if(id&&confirm("Deze verwondering verwijderen?")){
+    try{await api("wonders/"+id,{method:"DELETE"});await load()}catch(err){alert(err.message)}
+  }
+};
+
+/* Toevoegen */
+const isHeic=f=>/hei[cf]/i.test(f.type)||/\.hei[cf]$/i.test(f.name);
+const loadHeic=()=>window.heic2any?Promise.resolve():new Promise((res,rej)=>{
+  const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+  s.onload=res;s.onerror=()=>rej(new Error("De HEIC-omzetter kon niet laden. Controleer je verbinding."));
+  document.head.appendChild(s);
+});
+const decode=blob=>new Promise((res,rej)=>{
+  const img=new Image();
+  img.onload=()=>res(img);img.onerror=()=>rej(new Error("Deze foto kan niet worden gelezen."));
+  img.src=URL.createObjectURL(blob);
+});
+async function shrink(file){
+  let img;
+  try{img=await decode(file)}
+  catch(e){
+    if(!isHeic(file))throw e;
+    await loadHeic();
+    let out=await heic2any({blob:file,toType:"image/jpeg",quality:.85});
+    img=await decode(Array.isArray(out)?out[0]:out);
+  }
+  const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);
+  return c.toDataURL("image/jpeg",.8);
+}
+$("#add").onclick=()=>{$("#naam").value=localStorage.getItem("vb-name")||"";$("#dlg").showModal()};
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#f").onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,b=f.querySelector("[type=submit]");b.disabled=true;
+  try{
+    const file=f.foto.files[0],image=file?await shrink(file):null,name=f.naam.value.trim();
+    localStorage.setItem("vb-name",name);
+    await api("wonders",{method:"POST",body:JSON.stringify({
+      title:f.titel.value,note:f.notitie.value,author:name,image,
+      tags:f.tags.value.split(",").map(s=>s.trim().replace(/^#/,"")).filter(Boolean)})});
+    f.reset();$("#dlg").close();await load();
+  }catch(err){alert(err.message)}
+  b.disabled=false;
+};
+
+/* Landkaart */
+function renderMapUI(){
+  const ro=!map.mine;
+  $("#mtitle").value=map.title;$("#mtitle").disabled=ro;
+  $("#save").hidden=ro;$("#word").hidden=ro;$("#copy").hidden=!ro;
+  $("#delmap").hidden=ro||!map.id;$("#tray").hidden=ro;
+  $("#tray").innerHTML=wonders.map(w=>`<button data-id="${w.id}" title="${esc(w.title)}">${w.image?`<img src="/api/img/${w.image}" alt="">`:""}${esc(w.title)}</button>`).join("");
+  $("#maplist").innerHTML=maps.length?maps.map(m=>`<button class="chip${m.id===map.id?" on":""}" data-id="${m.id}">${esc(m.title)}${m.author?" van "+esc(m.author):""}</button>`).join(""):"Er zijn nog geen landkaarten.";
+  renderBoard();
+}
+function renderBoard(){
+  const x=i=>map.mine?`<b class="x" data-x="${i}" title="Haal van de kaart">×</b>`:"";
+  $("#board").innerHTML=map.items.map((it,i)=>{
+    const pos=`left:${it.x}px;top:${it.y}px`,cls=map.mine?"":" ro";
+    if(it.k==="t")return `<div class="it word hand${cls}" data-i="${i}" style="${pos}">${esc(it.text)}${x(i)}</div>`;
+    const w=wonders.find(w=>w.id===it.id);
+    return `<div class="it pic${cls}" data-i="${i}" style="${pos}">${w&&w.image?`<img draggable="false" src="/api/img/${w.image}" alt="">`:""}${esc(w?w.title:"(verwijderd)")}${x(i)}</div>`;
+  }).join("");
+}
+$("#tray").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const n=map.items.length;
+  map.items.push({k:"w",id:b.dataset.id,x:40+(n%8)*30,y:40+(n%8)*30});renderBoard();
+};
+$("#word").onclick=()=>{
+  const text=(prompt("Welk woord hoort bij deze kaart?")||"").trim();
+  if(text){const n=map.items.length;map.items.push({k:"t",text,x:400+(n%6)*25,y:300+(n%6)*25});renderBoard()}
+};
+$("#board").addEventListener("pointerdown",e=>{
+  if(!map.mine)return;
+  if(e.target.dataset.x!==undefined){map.items.splice(+e.target.dataset.x,1);renderBoard();return}
+  const el=e.target.closest(".it");if(!el)return;
+  const it=map.items[+el.dataset.i],sx=e.clientX-it.x,sy=e.clientY-it.y;
+  el.setPointerCapture(e.pointerId);
+  const mv=ev=>{
+    it.x=Math.max(0,Math.min(1080,Math.round(ev.clientX-sx)));
+    it.y=Math.max(0,Math.min(720,Math.round(ev.clientY-sy)));
+    el.style.left=it.x+"px";el.style.top=it.y+"px";
+  };
+  el.addEventListener("pointermove",mv);
+  el.addEventListener("pointerup",()=>el.removeEventListener("pointermove",mv),{once:true});
+});
+$("#mtitle").oninput=e=>{map.title=e.target.value};
+$("#save").onclick=async()=>{
+  if(!map.items.length)return alert("Leg eerst een paar verwonderingen op de kaart.");
+  let name=localStorage.getItem("vb-name");
+  if(!name){name=(prompt("Welke naam zet ik onder de kaart?")||"").trim()||"anoniem";localStorage.setItem("vb-name",name)}
+  try{
+    const r=await api("maps",{method:"POST",body:JSON.stringify({id:map.id,title:map.title,author:name,items:map.items})});
+    map=r;await load();alert("Je landkaart is opgeslagen.");
+  }catch(err){alert(err.message)}
+};
+$("#new").onclick=()=>{map={id:null,title:"",items:[],mine:true};renderMapUI()};
+$("#copy").onclick=()=>{map={id:null,title:map.title+" (mijn versie)",items:structuredClone(map.items),mine:true};renderMapUI()};
+$("#delmap").onclick=async()=>{
+  if(!confirm("Deze landkaart verwijderen?"))return;
+  try{await api("maps/"+map.id,{method:"DELETE"});map={id:null,title:"",items:[],mine:true};await load()}catch(err){alert(err.message)}
+};
+$("#maplist").onclick=e=>{
+  const m=maps.find(m=>m.id===e.target.dataset.id);
+  if(m){map=structuredClone(m);renderMapUI()}
+};
+
+/* Tabs */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("#bewaar").hidden=b.dataset.v!=="bewaar";$("#kaart").hidden=b.dataset.v!=="kaart";
+});
+load().catch(err=>{$("#grid").innerHTML=`<p class="empty">${esc(err.message)}. Dit werkt pas als de site op Netlify staat.</p>`});
+</script>
+</body>
+</html>
